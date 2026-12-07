@@ -1,0 +1,205 @@
+=== Partes 1-3: datos, particion y normalizacion ===
+Ejemplos validos: 429   descartados (ausentes/erroneos): 0
+Columnas en el CSV: 12 (separador ',')
+Atributos: 6 numericos (pos_osasuna, pos_rival, pts_ult5, gf_ult5, gc_ult5, descanso) y 2 categoricos (local, nivel_rival)
+Clases: 3 (G victoria, E empate, P derrota)
+Reparto de clases (semilla 42):
+  entrenamiento  344 ejemplos:  G=102 (29.7%)  E=98 (28.5%)  P=144 (41.9%)
+  prueba         85 ejemplos:  G=25 (29.4%)  E=24 (28.2%)  P=36 (42.4%)
+
+Escala (min-max):
+  pos_osasuna  min =    5.000   max =   20.000
+  pos_rival    min =    1.000   max =   20.000
+  pts_ult5     min =    0.000   max =   12.000
+  gf_ult5      min =    0.200   max =    2.000
+  gc_ult5      min =    0.200   max =    3.600
+  descanso     min =    3.000   max =   98.000
+
+Primeros ejemplos del entrenamiento (originales / normalizados):
+  orig: 2009-10 j6  Getafe         local=0 nivel=peque  pos_osasuna=9.000 pos_rival=11.000 pts_ult5=7.000 gf_ult5=1.000 gc_ult5=1.200 descanso=7.000 CLASE=P
+  norm: 2009-10 j6  Getafe         local=0 nivel=peque  pos_osasuna=0.267 pos_rival=0.526 pts_ult5=0.583 gf_ult5=0.444 gc_ult5=0.294 descanso=0.042 CLASE=P
+  orig: 2009-10 j8  Santander      local=0 nivel=medio  pos_osasuna=9.000 pos_rival=15.000 pts_ult5=9.000 gf_ult5=1.400 gc_ult5=1.000 descanso=7.000 CLASE=E
+  norm: 2009-10 j8  Santander      local=0 nivel=medio  pos_osasuna=0.267 pos_rival=0.737 pts_ult5=0.750 gf_ult5=0.667 gc_ult5=0.235 descanso=0.042 CLASE=E
+  orig: 2009-10 j9  Barcelona      local=1 nivel=grande pos_osasuna=10.000 pos_rival=1.000 pts_ult5=10.000 gf_ult5=1.600 gc_ult5=0.800 descanso=6.000 CLASE=E
+  norm: 2009-10 j9  Barcelona      local=1 nivel=grande pos_osasuna=0.333 pos_rival=0.000 pts_ult5=0.833 gf_ult5=0.778 gc_ult5=0.176 descanso=0.032 CLASE=E
+  orig: 2009-10 j11 Valencia       local=1 nivel=grande pos_osasuna=10.000 pos_rival=5.000 pts_ult5=5.000 gf_ult5=1.200 gc_ult5=1.200 descanso=14.000 CLASE=P
+  norm: 2009-10 j11 Valencia       local=1 nivel=grande pos_osasuna=0.333 pos_rival=0.211 pts_ult5=0.417 gf_ult5=0.556 gc_ult5=0.294 descanso=0.116 CLASE=P
+  orig: 2009-10 j13 Malaga         local=0 nivel=medio  pos_osasuna=10.000 pos_rival=18.000 pts_ult5=5.000 gf_ult5=0.800 gc_ult5=1.400 descanso=7.000 CLASE=E
+  norm: 2009-10 j13 Malaga         local=0 nivel=medio  pos_osasuna=0.333 pos_rival=0.895 pts_ult5=0.417 gf_ult5=0.333 gc_ult5=0.353 descanso=0.042 CLASE=E
+
+=== Parte 4: clasificar un ejemplo nuevo con K=1 ===
+Ejemplo a clasificar (prueba #0): 2009-10 j7  Ath_Madrid     local=1 nivel=grande pos_osasuna=12.000 pos_rival=14.000 pts_ult5=6.000 gf_ult5=1.000 gc_ult5=1.400 descanso=14.000 CLASE=G
+Ejemplo mas proximo: e = 168
+   2019-20 j10 Valencia       local=1 nivel=grande pos_osasuna=13.000 pos_rival=11.000 pts_ult5=5.000 gf_ult5=0.600 gc_ult5=1.000 descanso=9.000 CLASE=G
+Distancia minima = 0.319864
+Prediccion: Class = G
+Clase real: G
+Exito de la prediccion = True
+
+=== Parte 5: clasificar un conjunto con K=1 ===
+
+Entrenamiento, leave-one-out (cada ejemplo contra todos los demas, sin compararse
+consigo mismo):
+Matriz de confusion (filas = real, columnas = predicho):
+            pred G  pred E  pred P  
+  real G        34      32      36  
+  real E        31      33      34  
+  real P        38      42      64  
+  Clase   Precision  Sensibilidad     F1   Soporte
+    G       0.330        0.333     0.332     102
+    E       0.308        0.337     0.322      98
+    P       0.478        0.444     0.460     144
+  Exactitud = 0.3808   F1 macro = 0.3714   (344 ejemplos)
+
+Prueba (K=1, base = entrenamiento):
+Matriz de confusion (filas = real, columnas = predicho):
+            pred G  pred E  pred P  
+  real G         5       9      11  
+  real E         7       6      11  
+  real P        11      11      14  
+  Clase   Precision  Sensibilidad     F1   Soporte
+    G       0.217        0.200     0.208      25
+    E       0.231        0.250     0.240      24
+    P       0.389        0.389     0.389      36
+  Exactitud = 0.2941   F1 macro = 0.2791   (85 ejemplos)
+
+Linea base (siempre la clase mayoritaria, P): exactitud en prueba = 0.4235
+
+=== Parte 6: clasificar un ejemplo nuevo con K=5 ===
+Ejemplo a clasificar (prueba #0): 2009-10 j7  Ath_Madrid     local=1 nivel=grande pos_osasuna=12.000 pos_rival=14.000 pts_ult5=6.000 gf_ult5=1.000 gc_ult5=1.400 descanso=14.000 CLASE=G
+Los 5 vecinos mas cercanos:
+   1) e = 168  dist = 0.319864  clase G   2019-20 j10 Valencia       local=1 nivel=grande pos_osasuna=13.000 pos_rival=11.000 pts_ult5=5.000 gf_ult5=0.600 gc_ult5=1.000 descanso=9.000 CLASE=G
+   2) e = 65   dist = 0.338374  clase P   2011-12 j20 Ath_Madrid     local=1 nivel=grande pos_osasuna=9.000 pos_rival=10.000 pts_ult5=6.000 gf_ult5=0.800 gc_ult5=1.000 descanso=8.000 CLASE=P
+   3) e = 40   dist = 0.366567  clase E   2010-11 j22 Mallorca       local=1 nivel=grande pos_osasuna=16.000 pos_rival=11.000 pts_ult5=4.000 gf_ult5=1.000 gc_ult5=1.600 descanso=6.000 CLASE=E
+   4) e = 315  dist = 0.366760  clase G   2024-25 j31 Girona         local=1 nivel=grande pos_osasuna=15.000 pos_rival=16.000 pts_ult5=3.000 gf_ult5=1.000 gc_ult5=1.800 descanso=6.000 CLASE=G
+   5) e = 62   dist = 0.376332  clase G   2011-12 j16 Villarreal     local=1 nivel=grande pos_osasuna=9.000 pos_rival=17.000 pts_ult5=8.000 gf_ult5=1.200 gc_ult5=2.000 descanso=7.000 CLASE=G
+Prediccion: Class = G
+Clase real: G
+Exito de la prediccion = True
+
+=== Parte 7: eleccion de K y evaluacion final ===
+Exactitud leave-one-out en entrenamiento segun K:
+  K= 1 0.3808   K= 2 0.3808   K= 3 0.4564   K= 4 0.4390   K= 5 0.4767 
+  K= 6 0.4738   K= 7 0.4680   K= 8 0.4797   K= 9 0.4884   K=10 0.4738 
+  K=11 0.4797   K=12 0.4767   K=13 0.4913   K=14 0.5058   K=15 0.5000 
+  K=16 0.4913   K=17 0.4971   K=18 0.5000   K=19 0.4942   K=20 0.5087 
+  K=21 0.4971   K=22 0.5116   K=23 0.5029   K=24 0.5000   K=25 0.5116 
+  K=26 0.5058   K=27 0.5029   K=28 0.5203   K=29 0.5233   K=30 0.5349*
+  K=31 0.5145   K=32 0.5203   K=33 0.5203   K=34 0.5116   K=35 0.5203 
+  K=36 0.5087   K=37 0.5087   K=38 0.5145   K=39 0.5116   K=40 0.5203 
+  (* = mejor)
+
+K elegido = 30
+
+Evaluacion final en prueba con K=30 (se usa una sola vez):
+Matriz de confusion (filas = real, columnas = predicho):
+            pred G  pred E  pred P  
+  real G        11       6       8  
+  real E         5       3      16  
+  real P         6       6      24  
+  Clase   Precision  Sensibilidad     F1   Soporte
+    G       0.500        0.440     0.468      25
+    E       0.200        0.125     0.154      24
+    P       0.500        0.667     0.571      36
+  Exactitud = 0.4471   F1 macro = 0.3978   (85 ejemplos)
+
+Linea base (siempre la clase mayoritaria, P): exactitud en prueba = 0.4235
+
+=== Parte 8: algoritmo de Wilson (ENN, K=3) ===
+Entrenamiento: 344 -> 157 ejemplos (se eliminan 187, 54.4%)
+  clase G: 102 ->  42   (elimina 60, 58.8% de su clase)
+  clase E:  98 ->  33   (elimina 65, 66.3% de su clase)
+  clase P: 144 ->  82   (elimina 62, 43.1% de su clase)
+
+SIN ENN: K elegido = 30 (LOO 0.5349). Resultado en prueba:
+Matriz de confusion (filas = real, columnas = predicho):
+            pred G  pred E  pred P  
+  real G        11       6       8  
+  real E         5       3      16  
+  real P         6       6      24  
+  Clase   Precision  Sensibilidad     F1   Soporte
+    G       0.500        0.440     0.468      25
+    E       0.200        0.125     0.154      24
+    P       0.500        0.667     0.571      36
+  Exactitud = 0.4471   F1 macro = 0.3978   (85 ejemplos)
+
+CON ENN: K elegido = 1 (LOO 0.9236; esta cifra es optimista, ver README).
+Resultado en prueba (sin limpiar):
+Matriz de confusion (filas = real, columnas = predicho):
+            pred G  pred E  pred P  
+  real G        11       5       9  
+  real E         9       8       7  
+  real P         6       9      21  
+  Clase   Precision  Sensibilidad     F1   Soporte
+    G       0.423        0.440     0.431      25
+    E       0.364        0.333     0.348      24
+    P       0.568        0.583     0.575      36
+  Exactitud = 0.4706   F1 macro = 0.4515   (85 ejemplos)
+
+Cambio de exactitud en prueba: 0.4471 -> 0.4706 (+0.0235)
+  sensibilidad clase G: 0.440 -> 0.440
+  sensibilidad clase E: 0.125 -> 0.333
+  sensibilidad clase P: 0.667 -> 0.583
+
+=== Parte 9: evolucion de la exactitud ===
+
+Exactitud sobre prueba (85 ejemplos) segun el tamano del entrenamiento y K
+SIN ENN, media de 5 subconjuntos al azar salvo el 100 %
+   tam   K=1    K=3    K=5    K=7    K=11   K=15   K=21   t(ms)
+    34  0.428  0.452  0.445  0.464  0.471  0.468  0.445    0.16
+    68  0.391  0.454  0.445  0.464  0.466  0.459  0.475    0.23
+   103  0.381  0.409  0.431  0.468  0.454  0.473  0.466    0.35
+   137  0.358  0.412  0.426  0.447  0.468  0.466  0.461    0.33
+   172  0.358  0.384  0.416  0.426  0.447  0.438  0.468    0.42
+   206  0.351  0.435  0.428  0.431  0.435  0.461  0.464    0.45
+   240  0.301  0.384  0.426  0.445  0.431  0.456  0.454    0.47
+   275  0.322  0.376  0.454  0.435  0.438  0.456  0.452    0.59
+   309  0.308  0.379  0.433  0.442  0.435  0.452  0.456    0.60
+   344  0.294  0.353  0.447  0.435  0.412  0.424  0.447    0.64
+
+Exactitud sobre prueba (85 ejemplos) segun el tamano del entrenamiento y K
+CON ENN (K de ENN = 3), media de 5 subconjuntos al azar salvo el 100 %
+   tam (tras ENN)   K=1    K=3    K=5    K=7    K=11   K=15   K=21   t(ms)
+    34 (  15)    0.447  0.445  0.449  0.456  0.403  0.443  0.424    0.12
+    68 (  33)    0.440  0.428  0.435  0.447  0.447  0.426  0.438    0.23
+   103 (  42)    0.433  0.426  0.431  0.435  0.447  0.461  0.478    0.31
+   137 (  66)    0.466  0.466  0.475  0.468  0.478  0.478  0.494    0.46
+   172 (  85)    0.435  0.445  0.445  0.449  0.440  0.452  0.478    0.65
+   206 (  87)    0.438  0.428  0.447  0.447  0.459  0.461  0.456    0.73
+   240 ( 110)    0.461  0.442  0.431  0.445  0.473  0.487  0.494    1.05
+   275 ( 132)    0.452  0.426  0.421  0.426  0.459  0.459  0.468    1.22
+   309 ( 144)    0.456  0.431  0.438  0.424  0.447  0.461  0.464    1.49
+   344 ( 157)    0.471  0.424  0.424  0.400  0.424  0.471  0.459    1.50
+
+Datos guardados en salida_evolucion.csv (se pueden dibujar con scripts/graficar.py)
+
+=== Analisis critico ===
+[0] Linea base: predecir siempre la clase mayoritaria (P): exactitud prueba = 0.4235
+    Cualquier modelo debe superar esto para haber aprendido algo.
+
+[A] Normalizacion (K elegido por leave-one-out en entrenamiento)
+  sin normalizar                           K=36  LOO=0.4884  prueba=0.4235  F1macro=0.391  sens G/E/P=0.40/0.21/0.58
+  min-max                                  K=30  LOO=0.5349  prueba=0.4471  F1macro=0.398  sens G/E/P=0.44/0.12/0.67
+  min-max recortada (percentiles 5-95)     K=20  LOO=0.5378  prueba=0.4941  F1macro=0.452  sens G/E/P=0.40/0.25/0.72
+
+[B] Regla de desempate y votos ponderados (con min-max)
+  desempate: vecino mas proximo, voto simple K=30  LOO=0.5349  prueba=0.4471  F1macro=0.398  sens G/E/P=0.44/0.12/0.67
+  desempate: distancia media, voto simple  K=29  LOO=0.5262  prueba=0.4353  F1macro=0.384  sens G/E/P=0.40/0.12/0.67
+  desempate: vecino mas proximo, ponderado K=31  LOO=0.5349  prueba=0.4353  F1macro=0.395  sens G/E/P=0.40/0.17/0.64
+  desempate: distancia media, ponderado    K=31  LOO=0.5349  prueba=0.4353  F1macro=0.395  sens G/E/P=0.40/0.17/0.64
+
+[C] Algoritmo de Wilson (ENN)
+  sin ENN                                  K=30  LOO=0.5349  prueba=0.4471  F1macro=0.398  sens G/E/P=0.44/0.12/0.67
+  ENN K=3 (quita 187: G60 E65 P62)         K= 1  LOO=0.9236  prueba=0.4706  F1macro=0.452  sens G/E/P=0.44/0.33/0.58
+  ENN K=5 (quita 180: G58 E67 P55)         K= 1  LOO=0.9146  prueba=0.4588  F1macro=0.444  sens G/E/P=0.40/0.38/0.56
+  ENN K=7 (quita 183: G59 E73 P51)         K= 3  LOO=0.9441  prueba=0.4353  F1macro=0.399  sens G/E/P=0.36/0.21/0.64
+  ENN K=3 repetido x4 (quita 207)          K= 3  LOO=1.0000  prueba=0.4353  F1macro=0.401  sens G/E/P=0.40/0.21/0.61
+
+[D] Tiempo de ejecucion: leave-one-out con K=5 sobre un subconjunto del entrenamiento
+      N   t(ms) por pasada   t / N^2 (ns)
+     86            0.086           11.6
+    172            0.348           11.8
+    258            0.754           11.3
+    344            1.319           11.1
+  Si t / N^2 es aproximadamente constante, el coste crece de forma cuadratica:
+  cada ejemplo se compara con los demas (cuello de botella: calculo de distancias).
